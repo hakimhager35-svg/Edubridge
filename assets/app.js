@@ -579,7 +579,7 @@ function renderQuiz(L, body){
       <div id="opts">${item.o.map((o,j)=>`<button class="quiz-opt" data-j="${j}">${esc(o)}</button>`).join('')}</div>`;
     body.querySelectorAll('.quiz-opt').forEach(b=>b.onclick=()=>{
       const j=+b.dataset.j;
-      body.querySelectorAll('.quiz-opt').forEach((x,k)=>{ x.classList.add(k===item.a?'correct':(k===j?'wrong':'')); x.disabled=true; });
+      body.querySelectorAll('.quiz-opt').forEach((x,k)=>{ if(k===item.a) x.classList.add('correct'); else if(k===j) x.classList.add('wrong'); x.disabled=true; });
       if(j===item.a) score++;
       const fb=document.createElement('p'); fb.className='sr-only'; fb.setAttribute('role','status');
       fb.textContent=(j===item.a?(lang==='ar'?'إجابة صحيحة. ':'Correct. '):(lang==='ar'?'إجابة غير صحيحة. الإجابة الصحيحة: ':'Not correct. The correct answer: '))+item.o[item.a];
