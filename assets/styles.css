@@ -321,3 +321,8 @@ body[data-age=university] .uni-hero{border-radius:18px}
   .uni-cats{grid-template-columns:repeat(2,1fr)}
 }
 .uni-text-en{line-height:1.8}
+
+/* Accessibility: skip link and screen-reader-only text */
+.skip-link{position:absolute;inset-inline-start:8px;top:-60px;z-index:9999;background:#1d4ed8;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none;transition:top .15s}
+.skip-link:focus{top:8px;outline:3px solid #fff;outline-offset:2px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
