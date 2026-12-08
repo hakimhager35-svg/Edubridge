@@ -207,7 +207,7 @@ function viewHome(){
     <h1>${lang==='ar'?'اسأل وجرّب.<br><span class="grad">وافهم خطوة بخطوة.</span>':'Ask and explore.<br><span class="grad">Learn step by step.</span>'}</h1>
     <p class="sub">${m.heroSub?m.heroSub[li]:(lang==='ar'?'شروحات وقصص وكويزات بالعربية والإنجليزية للمواضيع المتاحة، مع نماذج تعليمية تفاعلية ومرشد موجه من محتوى مؤلف.':'Arabic and English explanations, stories and quizzes for covered topics, with interactive teaching models and an authored guided mentor.')}</p>
     <div class="askbar">
-      <input id="heroQ" placeholder="${lang==='ar'?'اسأل عن موضوع من المكتبة، مثل الخلية أو الكهرباء':'Ask about a library topic, such as cells or electricity'}">
+      <input id="heroQ" aria-label="${lang==='ar'?'ابحث في المكتبة':'Search the topic library'}" placeholder="${lang==='ar'?'اسأل عن موضوع من المكتبة، مثل الخلية أو الكهرباء':'Ask about a library topic, such as cells or electricity'}">
       <button class="btn-grad" id="heroGo">${lang==='ar'?'ابدأ الآن':'Start now'}</button>
     </div>
     <div class="topic-chips">${chips}</div>
@@ -362,7 +362,7 @@ function viewUniHome(){
     <h1>${ar?'ادرس الفكرة،<br><span class="grad">لا ملخصها.</span>':'Study the idea,<br><span class="grad">not its summary.</span>'}</h1>
     <p class="sub">${ar?'لكل موضوع ملخص أكاديمي مكتوب بمستوى جامعي: إطار نظري دقيق، وآلية، وأدلة، وحدود للمعرفة، مع مصطلحات أساسية ومراجع للتعمق.':'Every topic has an academic brief written at university level: precise framing, mechanism, evidence and the limits of current knowledge, with key terms and references for depth.'}</p>
     <div class="askbar">
-      <input id="heroQ" placeholder="${ar?'ابحث عن موضوع، مثل الحفريات أو الاتزان الكيميائي':'Find a topic, such as fossils or chemical equilibrium'}">
+      <input id="heroQ" aria-label="${lang==='ar'?'ابحث في المكتبة':'Search the topic library'}" placeholder="${ar?'ابحث عن موضوع، مثل الحفريات أو الاتزان الكيميائي':'Find a topic, such as fossils or chemical equilibrium'}">
       <button class="btn-grad" id="heroGo">${ar?'ابحث':'Search'}</button>
     </div>
     <div class="stats">
@@ -432,6 +432,7 @@ function viewLibrary(){
   const cats=[...new Set(LESSONS.map(L=>lang==='ar'?L.cat:L.catEn))];
   app.innerHTML = `
   <section class="section">
+    <h1 class="sr-only">${lang==='ar'?'مكتبة المواضيع':'Topic library'}</h1>
     <p class="kicker">${lang==='ar'?'المكتبة':'Library'}</p>
     <h2>${lang==='ar'?(age==='child'?'اختار درس':'كل المواضيع الجاهزة'):(age==='child'?'Pick a lesson':'All ready topics')}</h2>
     <p class="${age==='child'?'kid-lead':'lead'}">${age==='child'
@@ -460,6 +461,7 @@ function viewLesson(id, startTab){
   if(!started[id]){ started[id]=true; store.set('started',started); }
   app.innerHTML = `
   <section class="section">
+    <h1 class="sr-only">${lang==='ar'?L.title:L.titleEn}</h1>
     <a class="back-link" href="#/library">${lang==='ar'?'→ العودة إلى المواضيع':'← Back to topics'}</a>
     <h2>${L.emoji} ${lang==='ar'?L.title:L.titleEn}</h2>
     <span class="tag">${lang==='ar'?L.cat:L.catEn}</span>
@@ -579,6 +581,9 @@ function renderQuiz(L, body){
       const j=+b.dataset.j;
       body.querySelectorAll('.quiz-opt').forEach((x,k)=>{ x.classList.add(k===item.a?'correct':(k===j?'wrong':'')); x.disabled=true; });
       if(j===item.a) score++;
+      const fb=document.createElement('p'); fb.className='sr-only'; fb.setAttribute('role','status');
+      fb.textContent=(j===item.a?(lang==='ar'?'إجابة صحيحة. ':'Correct. '):(lang==='ar'?'إجابة غير صحيحة. الإجابة الصحيحة: ':'Not correct. The correct answer: '))+item.o[item.a];
+      body.appendChild(fb);
       setTimeout(()=>{i++;q();}, 1100);
     });
   }
@@ -591,21 +596,22 @@ function viewMentor(presetQ){
     ? ['اشرح لي الذكاء الاصطناعي بأسلوب بسيط','إزاي أذاكر بفاعلية؟','ساعدني في بحث عن الطاقة المتجددة','ناقشني: هل التعلّم الإلكتروني أفضل من التقليدي؟','أشعر بالإحباط وفقدان الشغف، كيف أستعيده؟']
     : ['Explain artificial intelligence simply','How do I study effectively?','Help me outline research on renewable energy','Debate me: is online learning better than classrooms?','I feel unmotivated, how can I get my passion back?']);
   app.innerHTML = `
+  <h1 class="sr-only">${lang==='ar'?'المرشد الموجّه':'Guided mentor'}</h1>
   <div class="chat-wrap">
     <div class="chat-head">
       <h2>${lang==='ar'?'مرشد إديوبرج':'EduBridge Mentor'}</h2>
       <span class="dot"></span>
       <span style="color:var(--muted);font-size:13px">${lang==='ar'?'مرشد مُوجَّه · يجيب بلغتك':'Guided mentor · answers in your language'}</span>
     </div>
-    <div class="chat-box" id="chatBox">
+    <div class="chat-box" id="chatBox" role="log" aria-live="polite" aria-relevant="additions">
       <div class="msg bot">${m.greet?m.greet[li]:(lang==='ar'
         ?'مرحباً بك! أنا مرشد إديوبرج. أجيب من محتوى تعليمي مكتوب بعناية عن مواضيع المكتبة والأسئلة الشائعة. اسألني عن أي موضوع من المكتبة، أو جرّب سؤالاً مقترحاً.'
         :'Welcome! I am the EduBridge mentor. I answer from carefully written learning content about the library topics and common questions. Ask me about any library topic, or try a suggested question.')}</div>
     </div>
     <div class="sugg" id="sugg">${sugg.map(s=>`<button>${esc(s)}</button>`).join('')}</div>
     <div class="chat-input">
-      <input id="chatIn" placeholder="${lang==='ar'?'اكتب سؤالك':'Write your question'}">
-      <button id="chatSend">➤</button>
+      <input id="chatIn" aria-label="${lang==='ar'?'اكتب سؤالك للمرشد':'Your question to the mentor'}" placeholder="${lang==='ar'?'اكتب سؤالك':'Write your question'}">
+      <button id="chatSend" aria-label="${lang==='ar'?'أرسل السؤال':'Send question'}">➤</button>
     </div>
     <p class="note">${lang==='ar'?'ملاحظة: المرشد مساعد مُوجَّه بمحتوى مؤلَّف، وليس نموذج ذكاء اصطناعي حياً؛ المعلومات تعليمية عامة وليست تشخيصاً أو خدمة طوارئ.':'Note: the mentor is a guided assistant with authored content, not a live AI model. Content is general education, not diagnosis or an emergency service.'}</p>
   </div>`;
@@ -716,13 +722,14 @@ function route(){
   const h = location.hash || '#/';
   const [path,qs] = h.slice(2).split('?');
   const params = new URLSearchParams(qs||'');
-  document.querySelectorAll('[data-nav]').forEach(a=>a.classList.remove('active'));
-  if(path===''||path==='/'){ viewHome(); document.querySelector('[data-nav=home]').classList.add('active'); }
-  else if(path==='library'){ viewLibrary(); document.querySelector('[data-nav=library]').classList.add('active'); }
-  else if(path.startsWith('lesson/')){ const seg=path.split('/'); viewLesson(seg[1], seg[2]); document.querySelector('[data-nav=library]').classList.add('active'); }
-  else if(path==='mentor'){ viewMentor(params.get('q')); document.querySelector('[data-nav=mentor]').classList.add('active'); }
-  else if(path==='games'){ viewGames(); document.querySelector('[data-nav=games]').classList.add('active'); }
-  else if(path==='progress'){ viewProgress(); document.querySelector('[data-nav=progress]').classList.add('active'); }
+  document.querySelectorAll('[data-nav]').forEach(a=>{a.classList.remove('active');a.removeAttribute('aria-current');});
+  const markNav=k=>{const a=document.querySelector('[data-nav='+k+']'); if(a){a.classList.add('active');a.setAttribute('aria-current','page');}};
+  if(path===''||path==='/'){ viewHome(); markNav('home'); }
+  else if(path==='library'){ viewLibrary(); markNav('library'); }
+  else if(path.startsWith('lesson/')){ const seg=path.split('/'); viewLesson(seg[1], seg[2]); markNav('library'); }
+  else if(path==='mentor'){ viewMentor(params.get('q')); markNav('mentor'); }
+  else if(path==='games'){ viewGames(); markNav('games'); }
+  else if(path==='progress'){ viewProgress(); markNav('progress'); }
   window.scrollTo(0,0);
 }
 
